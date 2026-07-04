@@ -1,0 +1,133 @@
+@model CMS.Data.Entities.Order
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1"><i class="bi bi-file-text text-primary me-2"></i>CHI TIẾT ĐƠN HÀNG #@Model.Id</h3>
+        </div>
+        <div>
+            <a href="/Order/Index" class="btn btn-outline-secondary rounded-pill shadow-sm px-4">
+                <i class="bi bi-arrow-left me-2"></i>Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0 fw-bold">Thông tin khách hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tên:</strong> @(Model.Customer?.FullName ?? "Khách vãng lai")</p>
+                    <p><strong>SĐT:</strong> @(Model.Customer?.Phone ?? "N/A")</p>
+                    <p><strong>Email:</strong> @(Model.Customer?.Email ?? "N/A")</p>
+                    <p><strong>Địa chỉ:</strong> @(Model.Customer?.Address ?? "N/A")</p>
+                </div>
+            </div>
+
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0 fw-bold">Thông tin đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Trạng thái:</strong>
+                        @switch (Model.Status)
+                        {
+                            case 0: <span class="badge bg-warning text-dark">Chờ duyệt</span>; break;
+                            case 1: <span class="badge bg-primary">Đang giao</span>; break;
+                            case 2: <span class="badge bg-success">Đã xong</span>; break;
+                            default: <span class="badge bg-secondary">Khác</span>; break;
+                        }
+                    </p>
+                    <p><strong>Thanh toán:</strong>
+                        @(Model.PaymentMethod == "BankTransfer" ? "Chuyển khoản" : "Tiền mặt (COD)")
+                        <br />
+                        <span class="mt-1 d-inline-block">@(Model.PaymentStatus == 1 ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán")</span>
+                    </p>
+                    <p><strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.Notes) ? "Không có" : Model.Notes)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0 fw-bold">Sản phẩm trong đơn hàng</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Sản phẩm</th>
+                                    <th>Trạng thái</th>
+                                    <th>Đơn giá</th>
+                                    <th class="text-end pe-4">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.OrderDetails != null && Model.OrderDetails.Any())
+                                {
+                                    decimal totalAmount = 0;
+                                    int stt = 1;
+                                    foreach (var detail in Model.OrderDetails)
+                                    {
+                                        for (int i = 0; i < detail.Quantity; i++)
+                                        {
+                                            totalAmount += detail.UnitPrice;
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center">
+                                                        @if (detail.Product != null && !string.IsNullOrEmpty(detail.Product.ImageUrl))
+                                                        {
+                                                            <img src="@detail.Product.ImageUrl" alt="@detail.Product.Name" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" class="me-3" />
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="bg-light text-muted d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; border-radius: 4px;">No IMG</div>
+                                                        }
+                                                        <div>
+                                                            <div class="fw-bold text-dark">@(detail.Product?.Name ?? "Sản phẩm đã xóa")</div>
+                                                            <div class="text-muted small">Món thứ @stt</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td><span class="badge bg-success">1 cái</span></td>
+                                                <td class="fw-bold text-danger">@detail.UnitPrice.ToString("N0") ₫</td>
+                                                <td class="text-end pe-4">
+                                                    <form asp-action="RemoveOneItem" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa 1 cái này khỏi đơn hàng?');">
+                                                        <input type="hidden" name="orderId" value="@Model.Id" />
+                                                        <input type="hidden" name="detailId" value="@detail.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Xóa 1 cái">
+                                                            <i class="bi bi-trash"></i> Xóa
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            stt++;
+                                        }
+                                    }
+                                    <tr class="table-light">
+                                        <td colspan="2" class="text-end fw-bold">Tổng cộng:</td>
+                                        <td colspan="2" class="fw-bold text-danger fs-5">@totalAmount.ToString("N0") ₫</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">Không có sản phẩm nào trong đơn hàng này.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

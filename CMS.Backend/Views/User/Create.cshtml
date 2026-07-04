@@ -1,0 +1,57 @@
+﻿@model CMS.Data.Entities.User
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml"; // Sử dụng khung giao diện Admin
+    ViewData["Title"] = "Thêm mới thành viên";
+}
+
+<div class="container-fluid">
+    <div class="card shadow border-0" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header bg-primary text-white p-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill"></i> THÊM MỚI THÀNH VIÊN</h5>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Tên đăng nhập (Tài khoản):</label>
+                        <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập..." required />
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Mật khẩu:</label>
+                        <input type="password" asp-for="PasswordHash" class="form-control" placeholder="Nhập mật khẩu..." required />
+                        <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Họ và Tên:</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Nhập họ tên đầy đủ..." required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Vai trò (Role):</label>
+                        <select asp-for="Role" class="form-select">
+                            <option value="Admin">Admin</option>
+                            <option value="Editor">Editor</option>
+                        </select>
+                    </div>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger pb-0">
+                        @Html.ValidationSummary(false, "", new { @class = "small" })
+                    </div>
+                }
+
+                <div class="mt-3 border-top pt-3 d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-secondary px-4">Quay lại</a>
+                    <button type="submit" class="btn btn-success px-4 fw-bold">Tạo thành viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

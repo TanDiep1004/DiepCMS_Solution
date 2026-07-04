@@ -1,0 +1,70 @@
+@model CMS.Data.Entities.Banner
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Sửa Banner";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-dark fw-bold">CHỈNH SỬA BANNER #@Model.Id</h2>
+        <a href="/Banner/Index" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        <label class="form-label fw-bold">Tiêu đề Banner <span class="text-danger">*</span></label>
+                        <input asp-for="Title" class="form-control" required placeholder="Nhập tiêu đề banner..." />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Thứ tự hiển thị</label>
+                        <input asp-for="SortOrder" type="number" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Mô tả ngắn</label>
+                        <textarea asp-for="Description" class="form-control" rows="2" placeholder="Mô tả ngắn cho banner..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Ảnh Banner</label>
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <div class="mb-2">
+                                <img src="@Model.ImageUrl" alt="@Model.Title" style="max-width:300px; max-height:150px; object-fit:cover; border-radius:8px; border:1px solid #dee2e6;" />
+                            </div>
+                            <small class="text-muted d-block mb-2">Chọn ảnh mới để thay thế, hoặc để trống để giữ ảnh cũ.</small>
+                        }
+                        <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                        <small class="text-muted">Kích thước khuyến nghị: 1200x400px. Tối đa 5MB.</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Link khi click vào banner</label>
+                        <input asp-for="LinkUrl" class="form-control" placeholder="https://..." />
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mt-3">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                            <label class="form-check-label fw-bold" asp-for="IsActive">Kích hoạt hiển thị</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top text-end">
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm">
+                        <i class="bi bi-save me-2"></i>Cập nhật Banner
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

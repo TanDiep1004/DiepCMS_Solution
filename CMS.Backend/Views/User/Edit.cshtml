@@ -1,0 +1,37 @@
+@model CMS.Data.Entities.User
+@{
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-warning">
+            <h5>CẬP NHẬT THÔNG TIN THÀNH VIÊN</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="mb-3">
+                    <label>Tên đăng nhập:</label>
+                    <input asp-for="Username" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label>Họ và tên:</label>
+                    <input asp-for="FullName" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label>Mật khẩu mới (để trống nếu không đổi):</label>
+                    <input type="password" name="NewPassword" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Vai trò:</label>
+                    <select asp-for="Role" class="form-select">
+                        <option value="Admin">Quản trị viên</option>
+                        <option value="Editor">Biên tập viên</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+            </form>
+        </div>
+    </div>
+</div>

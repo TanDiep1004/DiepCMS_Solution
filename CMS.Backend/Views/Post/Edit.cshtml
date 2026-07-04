@@ -1,0 +1,69 @@
+@model CMS.Data.Entities.Post
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Title"] = "Cập nhật bài viết";
+}
+
+<div class="container-fluid">
+    <div class="card shadow border-0">
+        <div class="card-header bg-warning text-dark p-3">
+            <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square"></i> CẬP NHẬT BÀI VIẾT</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tiêu đề bài viết:</label>
+                            <input asp-for="Title" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nội dung chi tiết:</label>
+                            <textarea asp-for="Content" class="form-control" rows="12"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Chuyên mục:</label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryList" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ảnh hiện tại:</label>
+                            <div class="mb-2">
+                                <img src="@Model.ImageUrl" class="img-thumbnail" style="max-height: 120px;" alt="Current Image" />
+                            </div>
+                            <label class="form-label fw-bold">Thay ảnh mới (nếu muốn):</label>
+                            <input type="file" name="uploadImage" class="form-control" accept="image/*" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ngày sửa:</label>
+                            <input asp-for="CreatedDate" type="date" class="form-control" />
+                        </div>
+                        <hr />
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2 fw-bold">
+                                <i class="bi bi-save"></i> Cập nhật thay đổi
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary py-2">
+                                Quay lại
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+    <script>
+        ClassicEditor
+            .create(document.querySelector('#Content'))
+            .catch(error => { console.error(error); });
+    </script>
+}

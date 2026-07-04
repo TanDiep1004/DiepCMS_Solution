@@ -1,0 +1,108 @@
+@model CMS.Data.Entities.Product
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+
+    // Xác định URL ảnh hiện tại để hiển thị preview
+    string? currentImgUrl = Model.ImageUrl;
+    string displayImgUrl = string.IsNullOrEmpty(currentImgUrl)
+        ? "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=150&q=80"
+        : (currentImgUrl.StartsWith("http") || currentImgUrl.StartsWith("/")
+            ? currentImgUrl
+            : "/uploads/" + currentImgUrl);
+}
+
+<div class="container-fluid">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-action="Index" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <h2 class="text-dark fw-bold mb-0"><i class="bi bi-pencil-square text-warning"></i> CẬP NHẬT SẢN PHẨM</h2>
+    </div>
+
+    <div class="card shadow border-0" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-header bg-warning text-dark p-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square"></i> Chỉnh sửa - ID: @Model.Id</h5>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <!-- Giữ ảnh cũ nếu không upload ảnh mới -->
+                <input type="hidden" asp-for="ImageUrl" />
+
+                <div class="mb-3">
+                    <label class="fw-bold form-label">Tên sản phẩm: <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Giá bán (đ): <span class="text-danger">*</span></label>
+                        <input type="number" asp-for="Price" class="form-control" min="0" required />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Số lượng tồn kho: <span class="text-danger">*</span></label>
+                        <input type="number" asp-for="StockQuantity" class="form-control" min="0" required />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Danh mục sản phẩm: <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryProductId" class="form-select" asp-items="ViewBag.CategoryProductId" required>
+                            <option value="">-- Chọn danh mục --</option>
+                        </select>
+                        <span asp-validation-for="CategoryProductId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Hình ảnh sản phẩm:</label>
+                        <!-- Ảnh hiện tại -->
+                        <div class="mb-2 d-flex align-items-center gap-2">
+                            <img id="imagePreview" src="@displayImgUrl" alt="Ảnh hiện tại"
+                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #dee2e6;" />
+                            <span class="text-muted small">Ảnh hiện tại</span>
+                        </div>
+                        <input type="file" name="imageFile" id="imageFile" class="form-control"
+                               accept="image/jpeg,image/png,image/gif,image/webp" onchange="previewImage(this)" />
+                        <div class="form-text text-muted">Chỉ chọn file nếu muốn thay đổi ảnh. Hỗ trợ: JPG, PNG, GIF, WEBP. Tối đa 5MB.</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold form-label">Mô tả sản phẩm:</label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <div class="mt-4 border-top pt-3 d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-secondary px-4"><i class="bi bi-x-circle"></i> Quay lại</a>
+                    <button type="submit" class="btn btn-warning px-4 fw-bold"><i class="bi bi-check-circle"></i> Cập nhật sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB.');
+                    input.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

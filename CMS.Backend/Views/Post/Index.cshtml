@@ -1,0 +1,78 @@
+@model IEnumerable<CMS.Data.Entities.Post>
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Quản lý bài viết";
+}
+
+@functions {
+    string GetImageUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=100&q=80";
+        if (url.StartsWith("http://") || url.StartsWith("https://") || url.StartsWith("/")) return url;
+        if (url.EndsWith(".webp")) return "/uploads/" + url;
+        return "/images/" + url;
+    }
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-dark fw-bold"><i class="bi bi-file-earmark-post"></i> QUẢN LÝ BÀI VIẾT</h2>
+        <a asp-action="Create" class="btn btn-success px-3 fw-bold">
+            <i class="bi bi-plus-circle"></i> Viết bài mới
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4" style="width: 100px;">Hình ảnh</th>
+                            <th>Tiêu đề</th>
+                            <th>Ngày tạo</th>
+                            <th>Danh mục</th>
+                            <th class="text-end pe-4" style="width: 200px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center p-5 text-muted">Chưa có bài viết nào trong hệ thống.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <img src="@GetImageUrl(item.ImageUrl)" alt="@item.Title" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #dee2e6;" />
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark d-block">@item.Title</span>
+                                        <span class="text-muted small d-block text-truncate" style="max-width: 400px;">@item.Content</span>
+                                    </td>
+                                    <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@(item.Category?.Name ?? "Chưa phân loại")</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning me-1 fw-bold text-dark">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger fw-bold"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa bài viết [@item.Title] không?')">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

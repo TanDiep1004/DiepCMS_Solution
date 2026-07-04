@@ -1,0 +1,109 @@
+@model CMS.Data.Entities.Product
+@{
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    ViewData["Title"] = "Thêm sản phẩm mới";
+}
+
+<div class="container-fluid">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-action="Index" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <h2 class="text-dark fw-bold mb-0"><i class="bi bi-plus-circle text-success"></i> THÊM SẢN PHẨM MỚI</h2>
+    </div>
+
+    <div class="card shadow border-0" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-header bg-success text-white p-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam-fill"></i> Thông tin sản phẩm</h5>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="fw-bold form-label">Tên sản phẩm: <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="Nhập tên sản phẩm..." required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Giá bán (đ): <span class="text-danger">*</span></label>
+                        <input type="number" asp-for="Price" class="form-control" placeholder="Ví dụ: 150000" min="0" required />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Số lượng nhập kho: <span class="text-danger">*</span></label>
+                        <input type="number" asp-for="StockQuantity" class="form-control" placeholder="Ví dụ: 50" min="0" required />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Danh mục sản phẩm: <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryProductId" class="form-select" asp-items="ViewBag.CategoryProductId" required>
+                            <option value="">-- Chọn danh mục --</option>
+                        </select>
+                        <span asp-validation-for="CategoryProductId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold form-label">Hình ảnh sản phẩm:</label>
+                        <input type="file" name="imageFile" id="imageFile" class="form-control"
+                               accept="image/jpeg,image/png,image/gif,image/webp" onchange="previewImage(this)" />
+                        <div class="form-text text-muted">Hỗ trợ: JPG, PNG, GIF, WEBP. Tối đa 5MB.</div>
+                        <!-- Preview ảnh -->
+                        <div id="imagePreviewBox" class="mt-2 d-none">
+                            <img id="imagePreview" src="#" alt="Xem trước ảnh"
+                                 style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #dee2e6;" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-bold form-label">Mô tả sản phẩm:</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập thông tin mô tả chi tiết về sản phẩm..."></textarea>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger pb-0">
+                        @Html.ValidationSummary(false, "", new { @class = "small" })
+                    </div>
+                }
+
+                <div class="mt-4 border-top pt-3 d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-secondary px-4"><i class="bi bi-x-circle"></i> Quay lại</a>
+                    <button type="submit" class="btn btn-success px-4 fw-bold"><i class="bi bi-check-circle"></i> Lưu sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            const previewBox = document.getElementById('imagePreviewBox');
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                // Kiểm tra dung lượng tối đa 5MB
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB.');
+                    input.value = '';
+                    previewBox.classList.add('d-none');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    previewBox.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewBox.classList.add('d-none');
+            }
+        }
+    </script>
+}
